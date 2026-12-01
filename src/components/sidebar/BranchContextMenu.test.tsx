@@ -73,10 +73,7 @@ describe('BranchContextMenu', () => {
 
   it('disables local branch creation while an operation is in progress', () => {
     const selected = branch({ name: 'feature/login' })
-    renderMenu(
-      { x: 0, y: 0, scope: 'local', branch: selected },
-      { operationState: 'rebase' }
-    )
+    renderMenu({ x: 0, y: 0, scope: 'local', branch: selected }, { operationState: 'rebase' })
     const btn = screen.getByRole('button', {
       name: /从该分支创建新分支/
     }) as HTMLButtonElement

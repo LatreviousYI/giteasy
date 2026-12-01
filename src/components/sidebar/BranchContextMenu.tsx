@@ -109,7 +109,11 @@ export default function BranchContextMenu({
             <ContextMenuItem
               description={`切换到本地分支 ${menu.branch.name}`}
               disabled={operationInProgress}
-              title={operationInProgress ? `仓库正在 ${operationState}，请先完成或中止当前操作` : undefined}
+              title={
+                operationInProgress
+                  ? `仓库正在 ${operationState}，请先完成或中止当前操作`
+                  : undefined
+              }
               onClick={() => runAndDismiss(() => onCheckout(menu.branch))}
             >
               检出分支
@@ -118,7 +122,9 @@ export default function BranchContextMenu({
           <ContextMenuItem
             description={`基于 ${menu.branch.name} 创建新分支，默认名 ${menu.branch.name}-copy`}
             disabled={operationInProgress}
-            title={operationInProgress ? `仓库正在 ${operationState}，请先完成或中止当前操作` : undefined}
+            title={
+              operationInProgress ? `仓库正在 ${operationState}，请先完成或中止当前操作` : undefined
+            }
             onClick={() => runAndDismiss(() => onCreateFromLocal(menu.branch))}
           >
             从该分支创建新分支…
