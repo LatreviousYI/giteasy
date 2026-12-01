@@ -25,7 +25,7 @@ export default function LocalBranchCreateDialog({
   useEffect(() => {
     setName(defaultName)
     setCheckout(true)
-  }, [branch.name])
+  }, [branch.name, defaultName])
 
   const trimmed = name.trim()
   const existsLocally = existingLocalNames.includes(trimmed)
