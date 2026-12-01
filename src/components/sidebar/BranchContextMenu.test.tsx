@@ -30,6 +30,7 @@ function renderMenu(menu: Parameters<typeof BranchContextMenu>[0]['menu'], overr
     operationState: 'clean',
     onDismiss: vi.fn(),
     onCreateFromRemote: vi.fn(),
+    onCreateFromLocal: vi.fn(),
     onCheckout: vi.fn(),
     onPull: vi.fn(),
     onPullRemote: vi.fn(),
@@ -60,6 +61,27 @@ describe('BranchContextMenu', () => {
     fireEvent.click(screen.getByRole('button', { name: /创建本地分支/ }))
     expect(props.onCreateFromRemote).toHaveBeenCalledWith(selected, remote)
     expect(props.onDismiss).toHaveBeenCalled()
+  })
+
+  it('opens local branch creation dialog from a local branch', () => {
+    const selected = branch({ name: 'feature/login' })
+    const props = renderMenu({ x: 0, y: 0, scope: 'local', branch: selected })
+    fireEvent.click(screen.getByRole('button', { name: /从该分支创建新分支/ }))
+    expect(props.onCreateFromLocal).toHaveBeenCalledWith(selected)
+    expect(props.onDismiss).toHaveBeenCalled()
+  })
+
+  it('disables local branch creation while an operation is in progress', () => {
+    const selected = branch({ name: 'feature/login' })
+    renderMenu(
+      { x: 0, y: 0, scope: 'local', branch: selected },
+      { operationState: 'rebase' }
+    )
+    const btn = screen.getByRole('button', {
+      name: /从该分支创建新分支/
+    }) as HTMLButtonElement
+    expect(btn.disabled).toBe(true)
+    expect(btn.title).toContain('rebase')
   })
 
   it('explains rebase direction and invokes the selected branch', () => {

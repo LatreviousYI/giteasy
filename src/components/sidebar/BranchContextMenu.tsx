@@ -14,6 +14,7 @@ interface BranchContextMenuProps {
   operationState: string
   onDismiss: () => void
   onCreateFromRemote: (branch: BranchDto, remote: RemoteDto) => void
+  onCreateFromLocal: (branch: BranchDto) => void
   onCheckout: (branch: BranchDto) => void
   onPull: (branch: BranchDto, tracked: TrackedRemoteBranch) => void
   onPullRemote: (branch: BranchDto, remote: RemoteDto) => void
@@ -39,6 +40,7 @@ export default function BranchContextMenu({
   operationState,
   onDismiss,
   onCreateFromRemote,
+  onCreateFromLocal,
   onCheckout,
   onPull,
   onPullRemote,
@@ -107,12 +109,20 @@ export default function BranchContextMenu({
             <ContextMenuItem
               description={`切换到本地分支 ${menu.branch.name}`}
               disabled={operationInProgress}
-              title={operationInProgress ? '请先完成或中止当前操作' : undefined}
+              title={operationInProgress ? `仓库正在 ${operationState}，请先完成或中止当前操作` : undefined}
               onClick={() => runAndDismiss(() => onCheckout(menu.branch))}
             >
               检出分支
             </ContextMenuItem>
           )}
+          <ContextMenuItem
+            description={`基于 ${menu.branch.name} 创建新分支，默认名 ${menu.branch.name}-copy`}
+            disabled={operationInProgress}
+            title={operationInProgress ? `仓库正在 ${operationState}，请先完成或中止当前操作` : undefined}
+            onClick={() => runAndDismiss(() => onCreateFromLocal(menu.branch))}
+          >
+            从该分支创建新分支…
+          </ContextMenuItem>
           <ContextMenuItem
             description={
               tracked ? `从 ${tracked.remote}/${tracked.branch} 拉取` : '该分支没有追踪上游'
