@@ -40,6 +40,7 @@ import SubmoduleDialog from '../features/repo/SubmoduleDialog'
 import SidebarRepoMenu from './sidebar/SidebarRepoMenu'
 import BranchContextMenu, { type BranchMenuState } from './sidebar/BranchContextMenu'
 import RemoteBranchCreateDialog from '../features/branches/RemoteBranchCreateDialog'
+import LocalBranchCreateDialog from '../features/branches/LocalBranchCreateDialog'
 import DeleteLocalBranchDialog from '../features/branches/DeleteLocalBranchDialog'
 import { useBranchActions } from '../features/branches/useBranchActions'
 
@@ -95,6 +96,7 @@ export default function Sidebar() {
   const [menu, setMenu] = useState<BranchMenuState | null>(null)
   const [remoteBranchCreate, setRemoteBranchCreate] = useState<RemoteBranchCreateState | null>(null)
   const [deleteBranch, setDeleteBranch] = useState<BranchDto | null>(null)
+  const [localBranchCreate, setLocalBranchCreate] = useState<BranchDto | null>(null)
   const [stashPreview, setStashPreview] = useState<StashDto | null>(null)
   const [stashCreateOpen, setStashCreateOpen] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -230,6 +232,33 @@ export default function Sidebar() {
       }
       invalidate()
       setRemoteBranchCreate(null)
+    } catch (error) {
+      errorToast(error)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const createLocalBranch = async (name: string, checkout: boolean) => {
+    if (!path || !localBranchCreate) return
+    setBusy(true)
+    try {
+      const existing = locals.find((branch) => branch.name === name)
+      if (existing) {
+        if (!checkout) {
+          toast('info', `本地分支 ${name} 已存在，未创建`)
+        } else {
+          const info = await ipc.branchCheckout(path, name)
+          setRepo(info)
+          toast('success', `分支 ${name} 已存在，已切换`)
+        }
+      } else {
+        const info = await ipc.branchCreate(path, name, checkout, localBranchCreate.name)
+        if (checkout) setRepo(info)
+        toast('success', checkout ? `已创建并切换到 ${name}` : `已创建分支 ${name}`)
+      }
+      invalidate()
+      setLocalBranchCreate(null)
     } catch (error) {
       errorToast(error)
     } finally {
@@ -593,6 +622,7 @@ export default function Sidebar() {
           operationState={branchActions.operationState}
           onDismiss={() => setMenu(null)}
           onCreateFromRemote={(branch, remote) => setRemoteBranchCreate({ branch, remote })}
+          onCreateFromLocal={(branch) => setLocalBranchCreate(branch)}
           onCheckout={(branch) =>
             run(async () => {
               const info = await ipc.branchCheckout(repo.path, branch.name)
@@ -678,6 +708,15 @@ export default function Sidebar() {
           busy={busy}
           onCancel={() => setRemoteBranchCreate(null)}
           onSubmit={(name, checkout) => void createRemoteBranch(name, checkout)}
+        />
+      )}
+      {localBranchCreate && (
+        <LocalBranchCreateDialog
+          branch={localBranchCreate}
+          existingLocalNames={locals.map((branch) => branch.name)}
+          busy={busy}
+          onCancel={() => setLocalBranchCreate(null)}
+          onSubmit={(name, checkout) => void createLocalBranch(name, checkout)}
         />
       )}
       {deleteBranch && (
